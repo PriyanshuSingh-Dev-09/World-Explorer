@@ -172,6 +172,56 @@ function filterCountries() {
 //Search and Filter Events
 searchinput.addEventListener("input",filterCountries);
 regionSelect.addEventListener("change",filterCountries);
+sortSelect.addEventListener("change",filterCountries);
 
 //show Favorites
+showFavoriteBtn.addEventListener("click",function() {
+    showingFavorites =!
+    showingFavorites;
 
+ showFavoriteBtn.textContent = showingFavorites ? "🌍 Show All Countries"
+        : "❤️ Show Favorites";
+
+    filterCountries();
+});
+
+//Event Delegation
+countriesBox.addEventListener("click",function(event) {
+
+    //Favorite Button 
+    const favoriteBtn = 
+    event.target.closer(".favorite-btn");
+
+    if(favoriteBtn) {
+        const name = favoriteBtn.dataset.name;
+
+        if (favorites.includes(name))
+        {
+            favorites = favorites.filter(function(item) {
+                return item !== name;
+            });
+        }else {
+
+            favorites.push(name);
+        }
+
+        localStorage.setItem("favorites", JSON.stringify(favorites));
+        filterCountries();
+        return;
+    }
+
+    //Details Button
+    const detailBtn = event.target.closest("datails-btn");
+
+    if (detailBtn) {
+        const details = detailBtn.nextElementSibling.nextElementSibling;
+
+        details.classList.toggle("hidden");
+
+        detailBtn.textContent = details.classList.contents("hidden") ? "View Details" : "Hide Details";
+        return;
+    }
+
+    //Border Country Button 
+    
+})
