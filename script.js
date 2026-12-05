@@ -295,3 +295,26 @@ compareBtn.addEventListener("click",function() {
 });
 
 //Close Comparison
+closeCompare.addEventListener("click",function() {
+    comparison.innerHTML = "";
+    closeCompare.classList.add("hidden");
+});
+
+//Refresh Countries
+refreshBtn.addEventListener("click",function() {
+    searchinput.value="";
+    regionSelect.value="";
+    sortSelect.value="";
+
+    showingFavorites = false;
+    showFavoriteBtn.textContent = "show Favorites";
+
+    comparison.innerHTML = "";
+    closeCompare.classList.add("hidden");
+
+    getCountries();
+
+});
+
+//Load Countries
+getCountries();
