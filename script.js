@@ -48,3 +48,97 @@ async function getCountries() {
 }
 
 //Show Country Cards 
+function showCountries(data){
+    countriesBox.innerHTML = "";
+
+    if(data.lenght === 0) {
+        message.textContent = "No countries found!";
+        return;
+    }
+
+    message.textContent = "";
+
+    data.forEach(function(country) {
+        const currency = Object.values(country.currency || {})
+        .map(function(item) {
+            return typeof item === "object" ? item.name : item;
+        })
+        .filter(Boolean)
+        .join(",") || "N/A";
+
+        const languages = Object.values(country.languages || {})
+        .map(function(item){
+            return typeof item === "object" ? item.name : item;
+        })
+        .filter(Boolean)
+        .join(".") || "N/A";
+
+        //Border Countries 
+        let borders = "No border countries listed";
+
+        if (country.borders && country.borders.lenght > 0) 
+        {
+            borders = country.border.map(function(code) {
+
+                const borderCountry = countries.find(function(item) {
+                    return
+                    item.cca3 === code || item.alpha3Code === code || item.code === code || item.name === code;
+                });
+
+                const name = borderCountry ? borderCountry.name : code;
+
+                return `<button class="border-btn bg-blue-100/55 tetxt-blue-800 px-2 py-1 rounded m-1"
+                
+                data-name="$ {borderCountry ? name : ""}"
+                
+                data-code="$
+                {borderCountry ? "" : code}">
+                
+                ${name}
+                </button>`;
+            }).join("");
+        }
+
+        //Country Card
+        const card = document.createElement("div");
+
+        card.className = "bg-white/20 p-5 rounded-xl shadow self-start w-full min-w-0 box-border";
+
+        card.innerHTML = `<img src =$ {country.flags?.svg || ""}" alt="$ {country.name} flag" class="w-full h-32 object-contain mb-4">
+         
+           <h3 class="text-xl font-bold mb-2">$ {country.name}</h3>
+           
+           <p class="mb-1">🏙️ Capital: ${country.capital || "N/A"}</p>
+
+             <p class="mb-1">👥 Population:
+                ${country.population != null ? country.population.toLocaleString() : "N/A"}
+            </p>
+
+             <p class="mb-1">🌍 Region: ${country.region || "N/A"}</p>
+
+            <p class="mb-3">📏 Area:
+                ${country.area != null ? country.area.toLocaleString() + " km²" : "N/A"}
+            </p>
+
+            <button class="details-btn bg-blue-600/55 text-white px-3 py-2 rounded-lg w-full mb-2">View Details</button>
+
+            <button class="favorite-btn bg-red=500/55 text-white px-3 py-2 rounded-lg w-full mb-2"
+               data-name="${country.name}">$
+               {favorite.includes(country.name) ? ""❤️ Remove Favorite" : "❤️ Add to Favorites"}
+            </button>
+
+            <div class="details hidden border-t pt-3 mt-2">
+                       <p class="mb-2>💰 currency: ${currency}</p>
+                       <p class="mb-2">🗣️ Languages: ${languages}</p>
+                       <p class="mb-2">🗺️ Border Countries:<br>${borders}</p>
+                               
+                       <a href="$ {counttry.maps? .googleMaps || "#"}" target="_blank
+                       
+                       class="inline-block bg-green-600/55 text-white px-3 py-2 rounded-lg mt-2">View Map</a>
+                       </div>`;
+
+                       countriesBox.appendChild(card);
+    });
+}
+
+//Search, Filter and Sort
