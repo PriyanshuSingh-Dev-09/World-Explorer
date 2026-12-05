@@ -142,3 +142,36 @@ function showCountries(data){
 }
 
 //Search, Filter and Sort
+function filterCountries() {
+    const searchText = searchinput.value.toLowerCase();
+    const region = regionSelect.value;
+    const sort = sortSelect.value;
+
+    let filteredCountries = countries.filter(function(country) {
+        return
+        country.name.toLowerCase().includes(searchText) && (!region || country.region === region) && (!showingFavorites || favorites.includes(country.name));
+    });
+
+    if(sort === "population") {
+        filteredCountries.sort(function(a, b) {
+            return
+            (b,population || 0) -
+            (a.population || 0);
+        });
+    }
+    
+    if(sort === "area") {
+        filterCountries.sort(function(a,b) {
+            return (b.area || 0) - (a.area || 0);
+        });
+    }
+
+    showCountries(filterCountries);
+}
+
+//Search and Filter Events
+searchinput.addEventListener("input",filterCountries);
+regionSelect.addEventListener("change",filterCountries);
+
+//show Favorites
+
