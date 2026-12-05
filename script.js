@@ -1,34 +1,34 @@
-const countriesBox = document.getElementById("counteries");
-const searchinput = document.getElementById("message");
-const regionSelect = document.getElementById("search");
-const sortSelect = document.getElementById("region");
-const showFavoriteBtn = document.getElementById("showFavorites");
-const country1 = document.getElementById("country1"); 
+const countriesBox = document.getElementById("countries");
+const message = document.getElementById("message");
+const searchInput = document.getElementById("search");
+const regionSelect = document.getElementById("region");
+const sortSelect = document.getElementById("sort");
+const showFavoritesBtn = document.getElementById("showFavorites");
+const country1 = document.getElementById("country1");
 const country2 = document.getElementById("country2");
 const compareBtn = document.getElementById("compareBtn");
 const closeCompare = document.getElementById("closeCompare");
 const comparison = document.getElementById("comparison");
 const refreshBtn = document.getElementById("refreshBtn");
 
-
 let countries = [];
 let favorites = JSON.parse(localStorage.getItem("favorites")) || [];
 let showingFavorites = false;
 
 
-//Fetch Countries
+// Fetch Countries
 async function getCountries() {
-    Message.textContent = "Loading countries...";
+    message.textContent = "Loading countries...";
     countriesBox.innerHTML = "";
     countries = [];
 
     country1.innerHTML = '<option value="">Select Country 1</option>';
-    country2.innerHTML = '<option value="">Select Country 2<option/>';
+    country2.innerHTML = '<option value="">Select Country 2</option>';
 
     try {
         const response = await fetch("https://countries.dev/countries?full=true");
 
-        if(!response.ok) {
+        if (!response.ok) {
             throw new Error("Failed to load countries");
         }
 
@@ -41,17 +41,18 @@ async function getCountries() {
 
         filterCountries();
 
-    }catch (error) {
+    } catch (error) {
         console.log(error);
-        message.textContent = "Unable to load countries.Please try again.";
+        message.textContent = "Unable to load countries. Please try again.";
     }
 }
 
-//Show Country Cards 
-function showCountries(data){
+
+// Show Country Cards
+function showCountries(data) {
     countriesBox.innerHTML = "";
 
-    if(data.lenght === 0) {
+    if (data.length === 0) {
         message.textContent = "No countries found!";
         return;
     }
@@ -59,149 +60,155 @@ function showCountries(data){
     message.textContent = "";
 
     data.forEach(function(country) {
-        const currency = Object.values(country.currency || {})
-        .map(function(item) {
-            return typeof item === "object" ? item.name : item;
-        })
-        .filter(Boolean)
-        .join(",") || "N/A";
+
+        const currency = Object.values(country.currencies || {})
+            .map(function(item) {
+                return typeof item === "object" ? item.name : item;
+            })
+            .filter(Boolean)
+            .join(", ") || "N/A";
 
         const languages = Object.values(country.languages || {})
-        .map(function(item){
-            return typeof item === "object" ? item.name : item;
-        })
-        .filter(Boolean)
-        .join(".") || "N/A";
+            .map(function(item) {
+                return typeof item === "object" ? item.name : item;
+            })
+            .filter(Boolean)
+            .join(", ") || "N/A";
 
-        //Border Countries 
+        // Border Countries
         let borders = "No border countries listed";
 
-        if (country.borders && country.borders.lenght > 0) 
-        {
-            borders = country.border.map(function(code) {
+        if (country.borders && country.borders.length > 0) {
+            borders = country.borders.map(function(code) {
 
                 const borderCountry = countries.find(function(item) {
-                    return
-                    item.cca3 === code || item.alpha3Code === code || item.code === code || item.name === code;
+                    return item.cca3 === code ||
+                        item.alpha3Code === code ||
+                        item.code === code ||
+                        item.name === code;
                 });
 
                 const name = borderCountry ? borderCountry.name : code;
 
-                return `<button class="border-btn bg-blue-100/55 tetxt-blue-800 px-2 py-1 rounded m-1"
-                
-                data-name="$ {borderCountry ? name : ""}"
-                
-                data-code="$
-                {borderCountry ? "" : code}">
-                
-                ${name}
+                return `<button class="border-btn bg-blue-100/55 text-blue-800 px-2 py-1 rounded m-1"
+                    data-name="${borderCountry ? name : ""}"
+                    data-code="${borderCountry ? "" : code}">
+                    ${name}
                 </button>`;
+
             }).join("");
         }
 
-        //Country Card
+        // Country Card
         const card = document.createElement("div");
 
         card.className = "bg-white/20 p-5 rounded-xl shadow self-start w-full min-w-0 box-border";
 
-        card.innerHTML = `<img src =$ {country.flags?.svg || ""}" alt="$ {country.name} flag" class="w-full h-32 object-contain mb-4">
-         
-           <h3 class="text-xl font-bold mb-2">$ {country.name}</h3>
-           
-           <p class="mb-1">🏙️ Capital: ${country.capital || "N/A"}</p>
+        card.innerHTML = `
+            <img src="${country.flags?.svg || ""}"
+                alt="${country.name} flag"
+                class="w-full h-32 object-contain mb-4">
 
-             <p class="mb-1">👥 Population:
+            <h3 class="text-xl font-bold mb-2">${country.name}</h3>
+
+            <p class="mb-1">🏙️ Capital: ${country.capital || "N/A"}</p>
+
+            <p class="mb-1">👥 Population:
                 ${country.population != null ? country.population.toLocaleString() : "N/A"}
             </p>
 
-             <p class="mb-1">🌍 Region: ${country.region || "N/A"}</p>
+            <p class="mb-1">🌍 Region: ${country.region || "N/A"}</p>
 
             <p class="mb-3">📏 Area:
                 ${country.area != null ? country.area.toLocaleString() + " km²" : "N/A"}
             </p>
 
-            <button class="details-btn bg-blue-600/55 text-white px-3 py-2 rounded-lg w-full mb-2">View Details</button>
+            <button class="details-btn bg-blue-600/55 text-white px-3 py-2 rounded-lg w-full mb-2">
+                View Details
+            </button>
 
-            <button class="favorite-btn bg-red=500/55 text-white px-3 py-2 rounded-lg w-full mb-2"
-               data-name="${country.name}">$
-               {favorite.includes(country.name) ? ""❤️ Remove Favorite" : "❤️ Add to Favorites"}
+            <button class="favorite-btn bg-red-500/55 text-white px-3 py-2 rounded-lg w-full mb-2"
+                data-name="${country.name}">
+                ${favorites.includes(country.name) ? "❤️ Remove Favorite" : "❤️ Add to Favorites"}
             </button>
 
             <div class="details hidden border-t pt-3 mt-2">
-                       <p class="mb-2>💰 currency: ${currency}</p>
-                       <p class="mb-2">🗣️ Languages: ${languages}</p>
-                       <p class="mb-2">🗺️ Border Countries:<br>${borders}</p>
-                               
-                       <a href="$ {counttry.maps? .googleMaps || "#"}" target="_blank
-                       
-                       class="inline-block bg-green-600/55 text-white px-3 py-2 rounded-lg mt-2">View Map</a>
-                       </div>`;
+                <p class="mb-2">💰 Currency: ${currency}</p>
+                <p class="mb-2">🗣️ Languages: ${languages}</p>
+                <p class="mb-2">🗺️ Border Countries:<br>${borders}</p>
 
-                       countriesBox.appendChild(card);
+                <a href="${country.maps?.googleMaps || "#"}" target="_blank"
+                    class="inline-block bg-green-600/55 text-white px-3 py-2 rounded-lg mt-2">
+                    View Map
+                </a>
+            </div>
+        `;
+
+        countriesBox.appendChild(card);
     });
 }
 
-//Search, Filter and Sort
+
+// Search, Filter and Sort
 function filterCountries() {
-    const searchText = searchinput.value.toLowerCase();
+    const searchText = searchInput.value.toLowerCase();
     const region = regionSelect.value;
     const sort = sortSelect.value;
 
     let filteredCountries = countries.filter(function(country) {
-        return
-        country.name.toLowerCase().includes(searchText) && (!region || country.region === region) && (!showingFavorites || favorites.includes(country.name));
+        return country.name.toLowerCase().includes(searchText) &&
+            (!region || country.region === region) &&
+            (!showingFavorites || favorites.includes(country.name));
     });
 
-    if(sort === "population") {
+    if (sort === "population") {
         filteredCountries.sort(function(a, b) {
-            return
-            (b,population || 0) -
-            (a.population || 0);
+            return (b.population || 0) - (a.population || 0);
         });
     }
-    
-    if(sort === "area") {
-        filterCountries.sort(function(a,b) {
+
+    if (sort === "area") {
+        filteredCountries.sort(function(a, b) {
             return (b.area || 0) - (a.area || 0);
         });
     }
 
-    showCountries(filterCountries);
+    showCountries(filteredCountries);
 }
 
-//Search and Filter Events
-searchinput.addEventListener("input",filterCountries);
-regionSelect.addEventListener("change",filterCountries);
-sortSelect.addEventListener("change",filterCountries);
 
-//show Favorites
-showFavoriteBtn.addEventListener("click",function() {
-    showingFavorites =!
-    showingFavorites;
+// Search and Filter Events
+searchInput.addEventListener("input", filterCountries);
+regionSelect.addEventListener("change", filterCountries);
+sortSelect.addEventListener("change", filterCountries);
 
- showFavoriteBtn.textContent = showingFavorites ? "🌍 Show All Countries"
+
+// Show Favorites
+showFavoritesBtn.addEventListener("click", function() {
+    showingFavorites = !showingFavorites;
+
+    showFavoritesBtn.textContent = showingFavorites
+        ? "🌍 Show All Countries"
         : "❤️ Show Favorites";
 
     filterCountries();
 });
 
-//Event Delegation
-countriesBox.addEventListener("click",function(event) {
 
-    //Favorite Button 
-    const favoriteBtn = 
-    event.target.closer(".favorite-btn");
+// Event Delegation
+countriesBox.addEventListener("click", function(event) {
 
-    if(favoriteBtn) {
+    // Favorite Button
+    const favoriteBtn = event.target.closest(".favorite-btn");
+
+    if (favoriteBtn) {
         const name = favoriteBtn.dataset.name;
 
-        if (favorites.includes(name))
-        {
+        if (favorites.includes(name)) {
             favorites = favorites.filter(function(item) {
                 return item !== name;
             });
-        }else {
-
+        } else {
             favorites.push(name);
         }
 
@@ -210,111 +217,110 @@ countriesBox.addEventListener("click",function(event) {
         return;
     }
 
-    //Details Button
-    const detailBtn = event.target.closest("datails-btn");
+    // Details Button
+    const detailsBtn = event.target.closest(".details-btn");
 
-    if (detailBtn) {
-        const details = detailBtn.nextElementSibling.nextElementSibling;
+    if (detailsBtn) {
+        const details = detailsBtn.nextElementSibling.nextElementSibling;
 
         details.classList.toggle("hidden");
 
-        detailBtn.textContent = details.classList.contents("hidden") ? "View Details" : "Hide Details";
+        detailsBtn.textContent = details.classList.contains("hidden")
+            ? "View Details"
+            : "Hide Details";
+
         return;
     }
 
-    //Border Country Button 
-    const  borderBtn = event.target.closest(".border-btn");
+    // Border Country Button
+    const borderBtn = event.target.closest(".border-btn");
 
     if (borderBtn) {
-        const name = borderBtn.dataset.name; 
+        const name = borderBtn.dataset.name;
         const code = borderBtn.dataset.code;
 
         const borderCountry = countries.find(function(country) {
-            return country.name === name || country.cca3 === code || country.alpha3Code === code || country.code;
+            return country.name === name ||
+                country.cca3 === code ||
+                country.alpha3Code === code ||
+                country.code === code;
         });
 
         if (borderCountry) {
-            searchinput.value = borderCountry.name;
+            searchInput.value = borderCountry.name;
             regionSelect.value = "";
             showingFavorites = false;
-
-            showFavoriteBtn.textContent = "❤️ show Favorites";
+            showFavoritesBtn.textContent = "❤️ Show Favorites";
 
             filterCountries();
-
-            countriesBox.scrollIntoView({behavior: "smooth" });
-        }else {
-            message.textContent = "Not found country data in this API"
+            countriesBox.scrollIntoView({ behavior: "smooth" });
+        } else {
+            message.textContent = "Is country ka matching data API mein nahi mila.";
         }
     }
 });
 
-//Compare Countries
-compareBtn.addEventListener("click",function() {
+
+// Compare Countries
+compareBtn.addEventListener("click", function() {
     const first = countries.find(function(country) {
         return country.name === country1.value;
     });
 
-    const second = countries.find (function(country) {
+    const second = countries.find(function(country) {
         return country.name === country2.value;
     });
 
-    if(!first || !second) {
-        comparison.innerHTML = '<p class= "text-red-600">Please select both countries.</p>';
-
+    if (!first || !second) {
+        comparison.innerHTML = '<p class="text-red-600">Please select both countries.</p>';
         closeCompare.classList.remove("hidden");
         return;
     }
 
-    if(first.name === second.name)  {
-        comparison.innerHTML = '<p class= "text-red-600">Please select two diffrent countries.</p>';
-
+    if (first.name === second.name) {
+        comparison.innerHTML = '<p class="text-red-600">Please select two different countries.</p>';
         closeCompare.classList.remove("hidden");
         return;
     }
 
     comparison.innerHTML = [first, second].map(function(country) {
         return `
-              <div class = "bg-blue-50/55 border border-blue-200 p-5 rounded-xl shadow-sm">
-              
-              <h3 class= "text-xl font-bold text-blue-900 mb-3">${country.name}</h3>
-              
-              <p class= "mb-2">👥 Population: ${country.population != null ? country.population.toLocaleString() : "N/A"}</p>
-
-              <p class="mb-2">🏙️ Capital: ${country.capital || "N/A"}</p>
-              
-              <p class="mb-2">🌍 Region: ${country.region || "N/A"}</p>
-              
-              <p>📏 Area: $ {country.area != null ? country.area.toLocalString () + "km²" : "N/A}</p>
-              
-              </div>`;
+            <div class="bg-blue-50/55 border border-blue-200 p-5 rounded-xl shadow-sm">
+                <h3 class="text-xl font-bold text-blue-900 mb-3">${country.name}</h3>
+                <p class="mb-2">👥 Population: ${country.population != null ? country.population.toLocaleString() : "N/A"}</p>
+                <p class="mb-2">🏙️ Capital: ${country.capital || "N/A"}</p>
+                <p class="mb-2">🌍 Region: ${country.region || "N/A"}</p>
+                <p>📏 Area: ${country.area != null ? country.area.toLocaleString() + " km²" : "N/A"}</p>
+            </div>
+        `;
     }).join("");
 
     closeCompare.classList.remove("hidden");
-
 });
 
-//Close Comparison
-closeCompare.addEventListener("click",function() {
+
+// Close Comparison
+closeCompare.addEventListener("click", function() {
     comparison.innerHTML = "";
     closeCompare.classList.add("hidden");
 });
 
-//Refresh Countries
-refreshBtn.addEventListener("click",function() {
-    searchinput.value="";
-    regionSelect.value="";
-    sortSelect.value="";
+
+// Refresh Countries
+refreshBtn.addEventListener("click", function() {
+    searchInput.value = "";
+    regionSelect.value = "";
+    sortSelect.value = "";
 
     showingFavorites = false;
-    showFavoriteBtn.textContent = "show Favorites";
+    showFavoritesBtn.textContent = "❤️ Show Favorites";
 
     comparison.innerHTML = "";
     closeCompare.classList.add("hidden");
 
     getCountries();
-
 });
 
-//Load Countries
+
+// Load Countries
 getCountries();
