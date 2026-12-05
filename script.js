@@ -223,5 +223,75 @@ countriesBox.addEventListener("click",function(event) {
     }
 
     //Border Country Button 
-    
-})
+    const  borderBtn = event.target.closest(".border-btn");
+
+    if (borderBtn) {
+        const name = borderBtn.dataset.name; 
+        const code = borderBtn.dataset.code;
+
+        const borderCountry = countries.find(function(country) {
+            return country.name === name || country.cca3 === code || country.alpha3Code === code || country.code;
+        });
+
+        if (borderCountry) {
+            searchinput.value = borderCountry.name;
+            regionSelect.value = "";
+            showingFavorites = false;
+
+            showFavoriteBtn.textContent = "❤️ show Favorites";
+
+            filterCountries();
+
+            countriesBox.scrollIntoView({behavior: "smooth" });
+        }else {
+            message.textContent = "Not found country data in this API"
+        }
+    }
+});
+
+//Compare Countries
+compareBtn.addEventListener("click",function() {
+    const first = countries.find(function(country) {
+        return country.name === country1.value;
+    });
+
+    const second = countries.find (function(country) {
+        return country.name === country2.value;
+    });
+
+    if(!first || !second) {
+        comparison.innerHTML = '<p class= "text-red-600">Please select both countries.</p>';
+
+        closeCompare.classList.remove("hidden");
+        return;
+    }
+
+    if(first.name === second.name)  {
+        comparison.innerHTML = '<p class= "text-red-600">Please select two diffrent countries.</p>';
+
+        closeCompare.classList.remove("hidden");
+        return;
+    }
+
+    comparison.innerHTML = [first, second].map(function(country) {
+        return `
+              <div class = "bg-blue-50/55 border border-blue-200 p-5 rounded-xl shadow-sm">
+              
+              <h3 class= "text-xl font-bold text-blue-900 mb-3">${country.name}</h3>
+              
+              <p class= "mb-2">👥 Population: ${country.population != null ? country.population.toLocaleString() : "N/A"}</p>
+
+              <p class="mb-2">🏙️ Capital: ${country.capital || "N/A"}</p>
+              
+              <p class="mb-2">🌍 Region: ${country.region || "N/A"}</p>
+              
+              <p>📏 Area: $ {country.area != null ? country.area.toLocalString () + "km²" : "N/A}</p>
+              
+              </div>`;
+    }).join("");
+
+    closeCompare.classList.remove("hidden");
+
+});
+
+//Close Comparison
